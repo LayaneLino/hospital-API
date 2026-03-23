@@ -122,7 +122,7 @@ public class PacienteService {
     }
 
     @Transactional
-    public void removerFicha(Long id) {
+    public Paciente removerFicha(Long id) {
 
         Paciente paciente = buscarPorId(id);
         FichaMedica ficha = paciente.getFichaMedica();
@@ -132,10 +132,10 @@ public class PacienteService {
         }
 
         paciente.setFichaMedica(null);
-        repository.save(paciente);
+        return repository.save(paciente);
     }
 
-    public List<Paciente> filtrarPorStatus(StatusPaciente status) {
+    public List<Paciente> listarPorStatus(StatusPaciente status) {
         return repository.findByStatusPaciente(status);
     }
 
@@ -156,20 +156,21 @@ public class PacienteService {
     }
 
     @Transactional
-    public void ativarPaciente(Long id) {
+    public Paciente ativarPaciente(Long id) {
         Paciente paciente = buscarPorId(id);
         StatusPaciente atual = paciente.getStatusPaciente();
 
         if (atual == StatusPaciente.INATIVO || atual == StatusPaciente.SUSPENSO) {
             paciente.setStatusPaciente(StatusPaciente.ATIVO);
             repository.save(paciente);
+            return repository.save(paciente);
         } else {
             throw new IllegalStateException("Paciente já está ativo!");
         }
     }
 
     @Transactional
-    public void suspenderPaciente(Long id) {
+    public Paciente suspenderPaciente(Long id) {
         Paciente paciente = buscarPorId(id);
 
         if (paciente.getStatusPaciente() == StatusPaciente.INATIVO) {
@@ -179,19 +180,21 @@ public class PacienteService {
         if (paciente.getStatusPaciente() == StatusPaciente.ATIVO) {
             paciente.setStatusPaciente(StatusPaciente.SUSPENSO);
             repository.save(paciente);
+            return repository.save(paciente);
         } else {
         throw new IllegalStateException("Paciente já está suspenso!");
         }
     }
 
     @Transactional
-    public void inativarPaciente(Long id) {
+    public Paciente inativarPaciente(Long id) {
         Paciente paciente = buscarPorId(id);
         StatusPaciente atual = paciente.getStatusPaciente();
 
         if (atual == StatusPaciente.ATIVO || atual == StatusPaciente.SUSPENSO) {
             paciente.setStatusPaciente(StatusPaciente.INATIVO);
             repository.save(paciente);
+            return repository.save(paciente);
         } else {
             throw new IllegalStateException("Paciente já está inativo!");
         }

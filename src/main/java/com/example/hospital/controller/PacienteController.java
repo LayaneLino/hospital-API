@@ -53,9 +53,8 @@ public class PacienteController {
     }
 
     @DeleteMapping("/{id}")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void removerPaciente(@PathVariable Long id) {
-        service.inativarPaciente(id);
+    public Paciente removerPaciente(@PathVariable Long id) {
+        return service.inativarPaciente(id);
     }
 
     @PostMapping("/{id}/ficha")
@@ -75,14 +74,13 @@ public class PacienteController {
     }
 
     @DeleteMapping("/{id}/ficha")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void removerFicha(@PathVariable Long id) {
-        service.removerFicha(id);
+    public Paciente removerFicha(@PathVariable Long id) {
+        return service.removerFicha(id);
     }
 
     @GetMapping("/status/{status}")
     public List<Paciente> listarPorStatus(@PathVariable StatusPaciente status) {
-        return service.filtrarPorStatus(status);
+        return service.listarPorStatus(status);
     }
 
     @GetMapping("/buscar")
@@ -106,18 +104,18 @@ public class PacienteController {
     }
 
     @PatchMapping("/{id}/ativar")
-    public void ativarPaciente(@PathVariable Long id) {
-        service.ativarPaciente(id);
+    public Paciente ativarPaciente(@PathVariable Long id) {
+        return service.ativarPaciente(id);
     }
 
     @PatchMapping("/{id}/inativar")
-    public void inativarPaciente(@PathVariable Long id) {
-        service.inativarPaciente(id);
+    public Paciente inativarPaciente(@PathVariable Long id) {
+        return service.inativarPaciente(id);
     }
 
     @PatchMapping("/{id}/suspender")
-    public void suspenderPaciente(@PathVariable Long id) {
-        service.suspenderPaciente(id);
+    public Paciente suspenderPaciente(@PathVariable Long id) {
+        return service.suspenderPaciente(id);
     }
 
 }
