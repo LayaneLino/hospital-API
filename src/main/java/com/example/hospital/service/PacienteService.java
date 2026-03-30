@@ -5,7 +5,7 @@ import com.example.hospital.entity.Paciente;
 import com.example.hospital.entity.StatusPaciente;
 import com.example.hospital.entity.TipoSanguineo;
 import com.example.hospital.repository.PacienteRepository;
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -35,27 +35,31 @@ public class PacienteService {
         return repository.save(paciente);
     }
 
+    @Transactional(readOnly = true)
     public List<Paciente> listarTodos() {
         return repository.findAll();
     }
 
+    @Transactional(readOnly = true)
     public Paciente buscarPorId(Long id) {
         return repository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Paciente não encontrado!"));
     }
 
+    @Transactional(readOnly = true)
     public Paciente buscarCompleto(Long id) {
         return repository.findPacienteCompleto(id)
                 .orElseThrow(() -> new RuntimeException("Paciente não encontrado!"));
     } //não consegui que a ficha mostrasse apenas aqui :c
 
+    @Transactional(readOnly = true)
     public List<Paciente> buscarPorCpf(String cpf) {
         return repository.findByCpf(cpf).map(List::of).orElse(List.of());
     }
 
     @Transactional
     public Paciente atualizarDadosCadastrais(Long id, Paciente dadosAtualizados) {
-        Paciente paciente = buscarPorId(id);
+        Paciente paciente = buscaPorIdAux(id);
 
         if (paciente.getStatusPaciente() != StatusPaciente.ATIVO) {
             throw new RuntimeException("Só é possível atualizar o cadastro de pacientes ativos!");
@@ -72,7 +76,7 @@ public class PacienteService {
 
     @Transactional
     public FichaMedica criarFicha(Long id, FichaMedica ficha) {
-        Paciente paciente = buscarPorId(id);
+        Paciente paciente = buscaPorIdAux(id);
 
         if (paciente.getFichaMedica() != null) {
             throw new IllegalStateException("Paciente já possui ficha médica!");
@@ -87,8 +91,9 @@ public class PacienteService {
         return repository.save(paciente).getFichaMedica();
     }
 
+    @Transactional(readOnly = true)
     public FichaMedica buscarPorFicha(Long id) {
-        Paciente paciente = buscarPorId(id);
+        Paciente paciente = buscaPorIdAux(id);
 
         FichaMedica ficha = paciente.getFichaMedica();
 
@@ -101,7 +106,7 @@ public class PacienteService {
 
     @Transactional
     public FichaMedica atualizarFicha(Long id, FichaMedica novosDadosFicha) {
-        Paciente paciente = buscarPorId(id);
+        Paciente paciente = buscaPorIdAux(id);
         FichaMedica ficha = paciente.getFichaMedica();
 
         if (ficha == null) {
@@ -124,7 +129,7 @@ public class PacienteService {
     @Transactional
     public Paciente removerFicha(Long id) {
 
-        Paciente paciente = buscarPorId(id);
+        Paciente paciente = buscaPorIdAux(id);
         FichaMedica ficha = paciente.getFichaMedica();
 
         if (ficha == null) {
@@ -135,34 +140,38 @@ public class PacienteService {
         return repository.save(paciente);
     }
 
+    @Transactional(readOnly = true)
     public List<Paciente> listarPorStatus(StatusPaciente status) {
         return repository.findByStatusPaciente(status);
     }
 
+    @Transactional(readOnly = true)
     public List<Paciente> buscarPorNomeOuEmail(String termo) {
         return repository.buscarPorTermo(termo);
     }
 
+    @Transactional(readOnly = true)
     public List<Paciente> listarComFicha() {
         return repository.findByFichaMedicaIsNotNull();
     }
 
+    @Transactional(readOnly = true)
     public List<Paciente> listarSemFicha() {
         return repository.findByFichaMedicaIsNull();
     }
 
+    @Transactional(readOnly = true)
     public List<Paciente> listarPorTipoSanguineo(TipoSanguineo tipo) {
         return repository.findByTipoSanguineo(tipo);
     }
 
     @Transactional
     public Paciente ativarPaciente(Long id) {
-        Paciente paciente = buscarPorId(id);
+        Paciente paciente = buscaPorIdAux(id);
         StatusPaciente atual = paciente.getStatusPaciente();
 
         if (atual == StatusPaciente.INATIVO || atual == StatusPaciente.SUSPENSO) {
             paciente.setStatusPaciente(StatusPaciente.ATIVO);
-            repository.save(paciente);
             return repository.save(paciente);
         } else {
             throw new IllegalStateException("Paciente já está ativo!");
@@ -171,7 +180,7 @@ public class PacienteService {
 
     @Transactional
     public Paciente suspenderPaciente(Long id) {
-        Paciente paciente = buscarPorId(id);
+        Paciente paciente = buscaPorIdAux(id);
 
         if (paciente.getStatusPaciente() == StatusPaciente.INATIVO) {
             throw new RuntimeException("Não é possível suspender pacientes inativos!");
@@ -179,7 +188,6 @@ public class PacienteService {
 
         if (paciente.getStatusPaciente() == StatusPaciente.ATIVO) {
             paciente.setStatusPaciente(StatusPaciente.SUSPENSO);
-            repository.save(paciente);
             return repository.save(paciente);
         } else {
         throw new IllegalStateException("Paciente já está suspenso!");
@@ -188,16 +196,20 @@ public class PacienteService {
 
     @Transactional
     public Paciente inativarPaciente(Long id) {
-        Paciente paciente = buscarPorId(id);
+        Paciente paciente = buscaPorIdAux(id);
         StatusPaciente atual = paciente.getStatusPaciente();
 
         if (atual == StatusPaciente.ATIVO || atual == StatusPaciente.SUSPENSO) {
             paciente.setStatusPaciente(StatusPaciente.INATIVO);
-            repository.save(paciente);
             return repository.save(paciente);
         } else {
             throw new IllegalStateException("Paciente já está inativo!");
         }
+    }
+
+    private Paciente buscaPorIdAux(Long id) { //estou usando esse metodo dentro dos outros metodos pois se eu usar o buscarPorId pode dar problema por causa do @Transactional(readOnly = true)
+        return repository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Paciente não encontrado!"));
     }
 
 }
